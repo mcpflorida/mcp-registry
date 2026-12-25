@@ -1,0 +1,453 @@
+[
+  {
+    "name": "files_list",
+    "description": "List files and folders inside the business documents folder. Paths are relative to the folder root. Hidden files are never listed.",
+    "arguments": [
+      {
+        "name": "path",
+        "type": "string",
+        "desc": "Folder to list, relative to the root. Default: the root.",
+        "optional": true
+      },
+      {
+        "name": "recursive",
+        "type": "boolean",
+        "desc": "Include sub-folders (up to 6 levels deep).",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "files_read",
+    "description": "Read a text file (txt, md, csv, json, etc.) from the documents folder. Returns at most 200000 bytes per call; use offset to page through larger files. Binary files (PDF, images) are not supported.",
+    "arguments": [
+      {
+        "name": "path",
+        "type": "string",
+        "desc": "File path relative to the root, e.g. policies/refund-policy.md"
+      },
+      {
+        "name": "offset",
+        "type": "integer",
+        "desc": "Byte offset to start reading from.",
+        "optional": true
+      },
+      {
+        "name": "max_bytes",
+        "type": "integer",
+        "desc": "Maximum bytes to return.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "files_search",
+    "description": "Search file names and text contents (case-insensitive substring match) under a folder. Returns matching file paths with line numbers and snippets.",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "Text to look for."
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "desc": "Folder to search in, relative to the root.",
+        "optional": true
+      },
+      {
+        "name": "extensions",
+        "type": "array",
+        "desc": "Only search these extensions, e.g. ['md','txt'].",
+        "items": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      {
+        "name": "max_results",
+        "type": "integer",
+        "desc": "Maximum number of matches to return.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "email_list",
+    "description": "List recent emails (newest first) with sender, subject, date and read status.",
+    "arguments": [
+      {
+        "name": "folder",
+        "type": "string",
+        "desc": "Folder: \"inbox\", \"drafts\" or \"sent\".",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Maximum number of emails to return.",
+        "optional": true
+      },
+      {
+        "name": "unread_only",
+        "type": "boolean",
+        "desc": "Only return unread emails.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "email_read",
+    "description": "Read the full text of one email by the id returned from email_list or email_search.",
+    "arguments": [
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "Email id returned by email_list or email_search."
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "email_search",
+    "description": "Search emails by words in the sender, recipients, subject or body (all words must match in demo mode).",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "Words to look for in the sender, recipients, subject, or body."
+      },
+      {
+        "name": "folder",
+        "type": "string",
+        "desc": "Folder: \"inbox\", \"drafts\" or \"sent\".",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Maximum number of emails to return.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "email_draft",
+    "description": "Save an email as a DRAFT for the owner to review. This never sends anything by default. Sending requires BOTH confirm_send=true on this call AND the server operator enabling MCP_EMAIL_ALLOW_SEND. Only set confirm_send after the user has explicitly approved the exact recipients and text.",
+    "arguments": [
+      {
+        "name": "to",
+        "type": "array",
+        "desc": "Recipient email addresses.",
+        "items": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "cc",
+        "type": "array",
+        "desc": "CC email addresses.",
+        "items": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      {
+        "name": "subject",
+        "type": "string",
+        "desc": "Email subject."
+      },
+      {
+        "name": "body",
+        "type": "string",
+        "desc": "Plain-text email body."
+      },
+      {
+        "name": "in_reply_to",
+        "type": "string",
+        "desc": "Message-ID being replied to, if any.",
+        "optional": true
+      },
+      {
+        "name": "confirm_send",
+        "type": "boolean",
+        "desc": "Explicit confirmation that this email may be sent now. Default false = save draft only.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "calendar_list_events",
+    "description": "List events in a date range, sorted by start time. Dates are ISO 8601 (2026-12-21 or 2026-12-21T09:30) in the server's local time zone. Defaults: from today, 14 days ahead.",
+    "arguments": [
+      {
+        "name": "from",
+        "type": "string",
+        "desc": "Range start. Default: start of today.",
+        "optional": true
+      },
+      {
+        "name": "to",
+        "type": "string",
+        "desc": "Range end (a date-only value includes that whole day). Default: 14 days after 'from'.",
+        "optional": true
+      },
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "Only events whose title, location or description contains this text.",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Maximum number of events to return.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "calendar_check_availability",
+    "description": "Check whether a time window is free. Returns any conflicting events. If duration_minutes is given, also suggests free slots inside working hours (MCP_WORK_HOURS, default 09:00-17:00) within the window.",
+    "arguments": [
+      {
+        "name": "start",
+        "type": "string",
+        "desc": "Window start, e.g. 2026-12-22T14:00"
+      },
+      {
+        "name": "end",
+        "type": "string",
+        "desc": "Window end, e.g. 2026-12-22T15:00 (or a date to cover whole days)"
+      },
+      {
+        "name": "duration_minutes",
+        "type": "integer",
+        "desc": "Also find free slots at least this long.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "calendar_create_event",
+    "description": "Create an event in the local calendar store (it does not modify .ics feeds and does not send invitations). If the time overlaps an existing event, nothing is created unless allow_conflicts is true.",
+    "arguments": [
+      {
+        "name": "title",
+        "type": "string",
+        "desc": "Event title."
+      },
+      {
+        "name": "start",
+        "type": "string",
+        "desc": "Start, e.g. 2026-12-22T14:00"
+      },
+      {
+        "name": "end",
+        "type": "string",
+        "desc": "End. Default: start + duration_minutes.",
+        "optional": true
+      },
+      {
+        "name": "duration_minutes",
+        "type": "integer",
+        "desc": "Duration in minutes when end is omitted.",
+        "optional": true
+      },
+      {
+        "name": "location",
+        "type": "string",
+        "desc": "Event location.",
+        "optional": true
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "desc": "Event description.",
+        "optional": true
+      },
+      {
+        "name": "attendees",
+        "type": "array",
+        "desc": "Names or email addresses (recorded only; no invitations are sent).",
+        "items": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      {
+        "name": "allow_conflicts",
+        "type": "boolean",
+        "desc": "Create the event even if it overlaps an existing event. Default false.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "business_list_customers",
+    "description": "List customers, optionally filtered by text (name, contact, email, city, notes) or tag. Includes each customer's outstanding balance and lifetime billed amount.",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "Filter by name, contact, email, city, or notes.",
+        "optional": true
+      },
+      {
+        "name": "tag",
+        "type": "string",
+        "desc": "e.g. commercial, residential, maintenance-plan",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Maximum number of customers to return.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "business_list_invoices",
+    "description": "List invoices. status: \"overdue\" = past due date with a balance; \"unpaid\" = anything with a balance still owed (includes overdue); \"paid\"; \"draft\"; \"void\"; or \"all\". Overdue invoices include days_overdue.",
+    "arguments": [
+      {
+        "name": "status",
+        "type": "string",
+        "desc": "Filter by status: all, unpaid, overdue, paid, draft, or void.",
+        "optional": true
+      },
+      {
+        "name": "customer",
+        "type": "string",
+        "desc": "Customer id (e.g. C001) or part of the customer name.",
+        "optional": true
+      },
+      {
+        "name": "sort",
+        "type": "string",
+        "desc": "Sort order for the returned invoices.",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Maximum number of invoices to return.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "business_revenue_summary",
+    "description": "Summarize billing for invoices issued in a period: invoiced, collected, outstanding and overdue amounts (drafts and voids excluded), optionally grouped by month or customer. Default period: the last 90 days.",
+    "arguments": [
+      {
+        "name": "from",
+        "type": "string",
+        "desc": "Issue date range start (YYYY-MM-DD). Default: 90 days ago.",
+        "optional": true
+      },
+      {
+        "name": "to",
+        "type": "string",
+        "desc": "Issue date range end, inclusive. Default: today.",
+        "optional": true
+      },
+      {
+        "name": "group_by",
+        "type": "string",
+        "desc": "Group totals by month or customer.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "business_search_inventory",
+    "description": "Search products and service offerings by name, SKU, category or supplier. Use low_stock_only to see products at or below their reorder level.",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "Search text matched against name, SKU, category, or supplier.",
+        "optional": true
+      },
+      {
+        "name": "type",
+        "type": "string",
+        "desc": "Limit to products or services.",
+        "optional": true
+      },
+      {
+        "name": "low_stock_only",
+        "type": "boolean",
+        "desc": "Only return products at or below their reorder level.",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Maximum number of items to return.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  }
+]

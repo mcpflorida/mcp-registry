@@ -1,0 +1,93 @@
+name: mcp-bridge
+image: mcp/mcp-bridge
+type: server
+meta:
+  category: productivity
+  tags:
+    - productivity
+    - small-business
+    - files
+    - email
+    - calendar
+    - invoices
+about:
+  title: Business Bridge
+  description: Files, email, calendar, and business records (customers, invoices, inventory) for small businesses, with sandboxed read-only file access, prompt-injection warnings, and email sending off by default. Runs on bundled demo data until you point it at your own.
+  icon: https://avatars.githubusercontent.com/u/372126352?s=200&v=4
+source:
+  project: https://github.com/mcpflorida/mcp-bridge
+  commit: d5ca96b03c91cd3028886409cbaf4d9c580958ad
+run:
+  volumes:
+    - "{{mcp-bridge.files_path|or:[]|volume|into}}"
+    - "{{mcp-bridge.business_path|or:[]|volume|into}}"
+    - "{{mcp-bridge.calendar_path|or:[]|volume|into}}"
+config:
+  description: Everything is optional. With nothing configured, Business Bridge runs on bundled demo data. To use your own data, choose the folders or calendar file on this computer.
+  secrets:
+    - name: mcp-bridge.imap_password
+      env: MCP_IMAP_PASSWORD
+      example: <IMAP_APP_PASSWORD>
+    - name: mcp-bridge.smtp_password
+      env: MCP_SMTP_PASSWORD
+      example: <SMTP_APP_PASSWORD>
+  env:
+    - name: MCP_FILES_ROOT
+      example: /Users/username/Documents/MyBusiness
+      value: "{{mcp-bridge.files_path}}"
+    - name: MCP_BUSINESS_DIR
+      example: /Users/username/Documents/MyBusiness/records
+      value: "{{mcp-bridge.business_path}}"
+    - name: MCP_CALENDAR_ICS
+      example: /Users/username/Documents/calendar.ics
+      value: "{{mcp-bridge.calendar_path}}"
+    - name: MCP_READ_ONLY
+      example: "false"
+      value: "{{mcp-bridge.read_only}}"
+    - name: MCP_IMAP_HOST
+      example: imap.example.com
+      value: "{{mcp-bridge.imap_host}}"
+    - name: MCP_IMAP_PORT
+      example: "993"
+      value: "{{mcp-bridge.imap_port}}"
+    - name: MCP_IMAP_USER
+      example: office@example.com
+      value: "{{mcp-bridge.imap_user}}"
+    - name: MCP_SMTP_HOST
+      example: smtp.example.com
+      value: "{{mcp-bridge.smtp_host}}"
+    - name: MCP_EMAIL_ALLOW_SEND
+      example: "false"
+      value: "{{mcp-bridge.email_allow_send}}"
+  parameters:
+    type: object
+    properties:
+      files_path:
+        type: string
+        description: Optional folder of business documents the AI may read (mounted at the same path, read-only use). Leave empty for demo files.
+      business_path:
+        type: string
+        description: Optional folder with customers, invoices, and inventory (.csv or .json). Leave empty for demo data.
+      calendar_path:
+        type: string
+        description: Optional local .ics calendar file. Leave empty for the demo calendar.
+      read_only:
+        type: boolean
+        description: Hide and block every tool that changes data (email drafts and new calendar events).
+        default: false
+      imap_host:
+        type: string
+        description: Optional IMAP host for a real mailbox. Leave empty for demo email.
+      imap_port:
+        type: string
+        description: Optional IMAP port. Default 993.
+      imap_user:
+        type: string
+        description: Optional IMAP username, usually the email address.
+      smtp_host:
+        type: string
+        description: Optional SMTP host, only used if sending is enabled.
+      email_allow_send:
+        type: boolean
+        description: Allow sending email. Sending still requires confirm_send=true on that specific call. Off by default.
+        default: false
